@@ -1,0 +1,9 @@
+@{
+    ViewData["Title"] = "Acceso denegado";
+    ViewData["Subtitle"] = "No tienes permisos para ver esta sección.";
+}
+<section class="panel">
+    <h2 class="panel-title accent">Sección restringida</h2>
+    <p style="color:var(--soft)">Tu rol actual no incluye este módulo. Si crees que es un error, consulta con el administrador.</p>
+    <a class="btn-primary" style="display:inline-block" asp-controller="Home" asp-action="Index">Volver al inicio</a>
+</section>

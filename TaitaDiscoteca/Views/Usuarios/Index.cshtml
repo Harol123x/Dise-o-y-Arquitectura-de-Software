@@ -1,0 +1,82 @@
+@using System.Security.Claims
+@model UsuariosViewModel
+@{
+    ViewData["Title"] = "Usuarios";
+    ViewData["Subtitle"] = "Gestión y administración del módulo de usuarios.";
+    var idActual = User.FindFirstValue(ClaimTypes.NameIdentifier);
+}
+
+<section class="panel">
+    <h2 class="panel-title accent">Registrar Nuevo Usuario</h2>
+
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly"></div>
+
+        <div class="form-grid cols-4">
+            <div class="form-group">
+                <label asp-for="Form.Nombre"></label>
+                <input asp-for="Form.Nombre" placeholder="Ej. Carla Rojas" maxlength="100" />
+                <span asp-validation-for="Form.Nombre" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Form.Correo"></label>
+                <input asp-for="Form.Correo" type="email" placeholder="usuario@taita.com" maxlength="100" autocomplete="off" />
+                <span asp-validation-for="Form.Correo" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Form.Password"></label>
+                <input asp-for="Form.Password" placeholder="Mínimo 8 caracteres" autocomplete="new-password" />
+                <span asp-validation-for="Form.Password" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Form.IdRol"></label>
+                <select asp-for="Form.IdRol" asp-items="Model.Roles"></select>
+                <span asp-validation-for="Form.IdRol" class="field-error"></span>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-primary">Registrar Usuario</button>
+    </form>
+</section>
+
+<section class="panel">
+    <h2 class="panel-title">Usuarios del Sistema</h2>
+
+    <div class="table-wrap">
+        <table class="data">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Correo</th>
+                    <th>Rol</th>
+                    <th>Estado</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var u in Model.Usuarios)
+            {
+                <tr>
+                    <td>@u.Nombre</td>
+                    <td>@u.Correo</td>
+                    <td>@u.Rol?.Nombre</td>
+                    <td><span class="badge @(u.Estado ? "ok" : "muted")">@(u.Estado ? "Activo" : "Inactivo")</span></td>
+                    <td>
+                        @if (u.IdUsuario.ToString() != idActual)
+                        {
+                            <form asp-action="CambiarEstado" asp-route-id="@u.IdUsuario" method="post">
+                                <button type="submit" class="btn-ghost @(u.Estado ? "danger" : "")">@(u.Estado ? "Desactivar" : "Activar")</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,82 @@
+@using System.Globalization
+@model ProductosViewModel
+@{
+    ViewData["Title"] = "Productos";
+    ViewData["Subtitle"] = "Gestión y administración del módulo de productos.";
+    var precioTxt = Model.Form.Precio > 0
+        ? Model.Form.Precio.ToString("0.00", CultureInfo.InvariantCulture)
+        : string.Empty;
+}
+
+<section class="panel">
+    <h2 class="panel-title accent">Registrar Nuevo Producto</h2>
+
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly"></div>
+
+        <div class="form-grid cols-4">
+            <div class="form-group">
+                <label asp-for="Form.Nombre"></label>
+                <input asp-for="Form.Nombre" placeholder="Ej. Whisky Johnnie Walker" maxlength="100" />
+                <span asp-validation-for="Form.Nombre" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Form.IdCategoria"></label>
+                <select asp-for="Form.IdCategoria" asp-items="Model.Categorias"></select>
+                <span asp-validation-for="Form.IdCategoria" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="Form_Precio">Precio de Venta (S/)</label>
+                <input type="number" id="Form_Precio" name="Form.Precio" value="@precioTxt"
+                       step="0.01" min="0.01" max="99999999.99" placeholder="0.00" required />
+                <span asp-validation-for="Form.Precio" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Form.Stock"></label>
+                <input asp-for="Form.Stock" type="number" min="0" step="1" placeholder="0" />
+                <span asp-validation-for="Form.Stock" class="field-error"></span>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-primary">Registrar Productos</button>
+    </form>
+</section>
+
+<section class="panel">
+    <h2 class="panel-title">Control de Inventario y Stock</h2>
+
+    <div class="table-wrap">
+        <table class="data">
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Categoría</th>
+                    <th>Precio</th>
+                    <th>Stock</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var p in Model.Productos)
+            {
+                <tr>
+                    <td>@p.Nombre</td>
+                    <td>@p.Categoria?.Nombre</td>
+                    <td>@Formato.Soles(p.Precio)</td>
+                    <td>@p.Stock</td>
+                    <td><span class="badge @p.EstadoCss">@p.EstadoInventario</span></td>
+                </tr>
+            }
+            @if (!Model.Productos.Any())
+            {
+                <tr><td colspan="5" class="empty">No hay productos registrados.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

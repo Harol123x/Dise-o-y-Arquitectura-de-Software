@@ -1,0 +1,61 @@
+@using System.Security.Claims
+@model DashboardViewModel
+@{
+    var nombre = User.FindFirstValue(ClaimTypes.Name) ?? string.Empty;
+    ViewData["Title"] = $"Hola, {Formato.PrimerNombre(nombre)}";
+    ViewData["Subtitle"] = "Bienvenido al sistema de gestión.";
+}
+
+<div class="stats">
+    <div class="stat">
+        <p class="stat-label">Ventas de hoy</p>
+        <p class="stat-value">@Formato.Soles(Model.VentasHoyTotal)</p>
+        <p class="stat-note">@Model.VentasHoyCantidad @(Model.VentasHoyCantidad == 1 ? "venta registrada" : "ventas registradas")</p>
+    </div>
+    <div class="stat">
+        <p class="stat-label">Productos activos</p>
+        <p class="stat-value">@Model.ProductosActivos</p>
+        <p class="stat-note">En el inventario</p>
+    </div>
+    <div class="stat">
+        <p class="stat-label">Alertas de stock</p>
+        <p class="stat-value @(Model.ProductosStockBajo > 0 ? "warn" : "")">@Model.ProductosStockBajo</p>
+        <p class="stat-note">Productos con stock bajo o agotado</p>
+    </div>
+</div>
+
+<section class="panel">
+    <div class="panel-head">
+        <h2 class="panel-title">Últimas ventas</h2>
+        <a class="link-lilac" asp-controller="Ventas" asp-action="Index">Ver todas</a>
+    </div>
+    <div class="table-wrap">
+        <table class="data">
+            <thead>
+                <tr>
+                    <th>ID Venta</th>
+                    <th>Fecha y hora</th>
+                    <th>Productos</th>
+                    <th>Total</th>
+                    <th>Método de pago</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var v in Model.UltimasVentas)
+            {
+                <tr>
+                    <td>@v.Codigo</td>
+                    <td>@Formato.FechaHora(v.FechaVenta)</td>
+                    <td title="@v.Resumen">@v.Unidades @(v.Unidades == 1 ? "unidad" : "unidades")</td>
+                    <td>@Formato.Soles(v.Total)</td>
+                    <td>@v.MetodoPago</td>
+                </tr>
+            }
+            @if (!Model.UltimasVentas.Any())
+            {
+                <tr><td colspan="5" class="empty">Aún no hay ventas registradas. ¡La noche recién empieza!</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</section>

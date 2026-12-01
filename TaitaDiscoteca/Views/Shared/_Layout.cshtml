@@ -1,0 +1,82 @@
+@using System.Security.Claims
+@{
+    var nombre = User.FindFirstValue(ClaimTypes.Name) ?? string.Empty;
+    var rol = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
+    var controlador = ViewContext.RouteData.Values["controller"] as string ?? string.Empty;
+    Func<string, string> activo = c =>
+        string.Equals(controlador, c, StringComparison.OrdinalIgnoreCase) ? "active" : string.Empty;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Taita Discoteca</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="brand-name">taita</span>
+                <span class="brand-sub">DISCOTECA</span>
+            </div>
+
+            <p class="menu-label">Menú principal</p>
+            <nav class="nav">
+                <a class="@(activo("Home"))" asp-controller="Home" asp-action="Index">Inicio</a>
+                <a class="@(activo("Ventas"))" asp-controller="Ventas" asp-action="Index">Ventas</a>
+                <a class="@(activo("Productos"))" asp-controller="Productos" asp-action="Index">Productos</a>
+                @if (User.IsInRole(RolNombres.Administrador))
+                {
+                    <a class="@(activo("Usuarios"))" asp-controller="Usuarios" asp-action="Index">Usuarios</a>
+                }
+            </nav>
+
+            <form class="logout-form" asp-controller="Account" asp-action="Logout" method="post">
+                <button type="submit" class="logout">&#10142; Cerrar sesión</button>
+            </form>
+        </aside>
+
+        <div class="content">
+            <header class="topbar">
+                <div class="page-title">
+                    <h1>@ViewData["Title"]</h1>
+                    <p>@ViewData["Subtitle"]</p>
+                </div>
+                <div class="user-card">
+                    <div class="avatar">@Formato.Iniciales(nombre)</div>
+                    <div>
+                        <div class="user-name">@nombre</div>
+                        <div class="user-role">@rol</div>
+                    </div>
+                </div>
+            </header>
+
+            @if (TempData["Mensaje"] is string ok)
+            {
+                <div class="alert alert-ok" role="status"><span>@ok</span><button type="button" aria-label="Cerrar">&times;</button></div>
+            }
+            @if (TempData["Error"] is string err)
+            {
+                <div class="alert alert-error" role="alert"><span>@err</span><button type="button" aria-label="Cerrar">&times;</button></div>
+            }
+
+            <main>
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script>
+        document.querySelectorAll('.alert button').forEach(function (b) {
+            b.addEventListener('click', function () { b.closest('.alert').remove(); });
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

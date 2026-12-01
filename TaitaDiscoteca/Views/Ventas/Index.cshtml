@@ -1,0 +1,78 @@
+@using System.Globalization
+@model VentasViewModel
+@{
+    ViewData["Title"] = "Ventas";
+    ViewData["Subtitle"] = "Gestión y administración del módulo de ventas.";
+    var totalTxt = Model.Form.Total.HasValue && Model.Form.Total.Value > 0
+        ? Model.Form.Total.Value.ToString("0.00", CultureInfo.InvariantCulture)
+        : string.Empty;
+}
+
+<section class="panel">
+    <h2 class="panel-title accent">Registrar Nueva Venta</h2>
+
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly"></div>
+
+        <div class="form-grid cols-ventas">
+            <div class="form-group">
+                <label asp-for="Form.Detalle"></label>
+                <input asp-for="Form.Detalle" placeholder="Ej. 2 Cervezas Heineken, 1 Red Bull" maxlength="500" autocomplete="off" />
+                <span asp-validation-for="Form.Detalle" class="field-error"></span>
+                <span class="hint">Cantidad + producto, separados por coma.</span>
+            </div>
+
+            <div class="form-group">
+                <label for="Form_Total">Total (S/)</label>
+                <input type="number" id="Form_Total" name="Form.Total" value="@totalTxt"
+                       step="0.01" min="0.01" max="99999999.99" placeholder="0.00" />
+                <span asp-validation-for="Form.Total" class="field-error"></span>
+                <span class="hint">Vacío = se calcula con los precios.</span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Form.MetodoPago"></label>
+                <select asp-for="Form.MetodoPago" asp-items="Model.MetodosPago"></select>
+                <span asp-validation-for="Form.MetodoPago" class="field-error"></span>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-primary">Registrar Venta</button>
+    </form>
+</section>
+
+<section class="panel">
+    <h2 class="panel-title">Historial de Ventas Realizadas</h2>
+
+    <div class="table-wrap">
+        <table class="data">
+            <thead>
+                <tr>
+                    <th>ID Venta</th>
+                    <th>Fecha y hora</th>
+                    <th>Productos</th>
+                    <th>Total</th>
+                    <th>Método de pago</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var v in Model.Historial)
+            {
+                <tr>
+                    <td>@v.Codigo</td>
+                    <td>@Formato.FechaHora(v.FechaVenta)</td>
+                    <td title="@v.Resumen">@v.Unidades @(v.Unidades == 1 ? "unidad" : "unidades")</td>
+                    <td>@Formato.Soles(v.Total)</td>
+                    <td>@v.MetodoPago</td>
+                </tr>
+            }
+            @if (!Model.Historial.Any())
+            {
+                <tr><td colspan="5" class="empty">No hay ventas registradas.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

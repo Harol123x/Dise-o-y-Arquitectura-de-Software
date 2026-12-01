@@ -1,0 +1,16 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+    Layout = "_LayoutAuth";
+}
+<div class="center-screen">
+    <div class="auth-card">
+        <h2>Ocurrió un error.</h2>
+        <p>No se pudo procesar la solicitud.</p>
+        @if (Model.ShowRequestId)
+        {
+            <p><strong>Request ID:</strong> <code>@Model.RequestId</code></p>
+        }
+        <a class="btn-primary" style="display:inline-block" asp-controller="Home" asp-action="Index">Volver al inicio</a>
+    </div>
+</div>
